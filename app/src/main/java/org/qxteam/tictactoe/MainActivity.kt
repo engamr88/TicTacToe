@@ -4,12 +4,18 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
@@ -22,6 +28,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import org.qxteam.tictactoe.ui.theme.TicTacToeTheme
@@ -62,9 +73,27 @@ fun TTTScreen() {
             null
         )
     }
-    Header(isPlayerTurn.value)
-    Board(moves)
-
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier
+            .fillMaxSize()
+            .background(color = colorResource(R.color.teal_700))
+            .padding(16.dp)
+    ) {
+        Text(
+            text = "TIC TAC TOE GAME",
+            modifier = Modifier.padding(8.dp),
+            fontSize = MaterialTheme.typography.headlineSmall.fontSize,
+            fontWeight = FontWeight.Bold,
+            style = TextStyle(
+                color = colorResource(
+                    R.color.gold
+                )
+            )
+        )
+        Header(isPlayerTurn.value)
+        Board(moves)
+    }
 }
 
 @Composable
@@ -104,12 +133,91 @@ fun Header(isPlayerTurn: Boolean) {
     }
 }
 
+@Composable
 fun Board(moves: List<Boolean?>) {
+    Box(
+        modifier = Modifier
+            .aspectRatio(1f)
+            .padding(32.dp)
+            .background(Color.LightGray)
+    ) {
 
+        Column(modifier = Modifier.fillMaxSize(1f), verticalArrangement = Arrangement.SpaceEvenly) {
+
+            Row(
+                modifier = Modifier
+                    .height(2.dp)
+                    .fillMaxWidth(1f)
+                    .background(Color.Black)
+            ) { }
+            Row(
+                modifier = Modifier
+                    .height(2.dp)
+                    .fillMaxWidth(1f)
+                    .background(Color.Black)
+            ) { }
+
+        }
+
+        Row(modifier = Modifier.fillMaxSize(1f), horizontalArrangement = Arrangement.SpaceEvenly) {
+
+            Column(
+                modifier = Modifier
+                    .width(2.dp)
+                    .fillMaxHeight(1f)
+                    .background(Color.Black)
+            ) { }
+            Column(
+                modifier = Modifier
+                    .width(2.dp)
+                    .fillMaxHeight(1f)
+                    .background(Color.Black)
+            ) { }
+
+        }
+
+        Column(modifier = Modifier.fillMaxSize(1f)) {
+            for (i in 0..2) {
+                Row(modifier = Modifier.weight(1f)) {
+                    for (j in 0..2) {
+                        Column(modifier = Modifier.weight(1f)) {
+                           GetComposableFromMove(moves[i*3+j])
+                        }
+                    }
+                }
+            }
+        }
+
+    }
+}
+
+@Composable
+fun GetComposableFromMove(move: Boolean?) {
+    when (move) {
+        true -> Image(
+            painter = painterResource(R.drawable.ic_x),
+            contentDescription = null,
+            modifier = Modifier.fillMaxSize(1f),
+            colorFilter = ColorFilter.tint(Color.Blue)
+        )
+
+        false -> Image(
+            painter = painterResource(R.drawable.ic_o), contentDescription = null,
+            modifier = Modifier.fillMaxSize(1f),
+            colorFilter = ColorFilter.tint(Color.Red)
+        )
+
+        null -> Image(
+            painter = painterResource(R.drawable.ic_null),
+            contentDescription = null,
+            modifier = Modifier.fillMaxSize(1f)
+        )
+
+    }
 }
 
 @Preview
 @Composable
 fun HeaderPreview() {
-    Header(true)
+    TTTScreen()
 }
