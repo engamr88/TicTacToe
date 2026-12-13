@@ -19,13 +19,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -38,7 +41,11 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import org.qxteam.tictactoe.ui.theme.TicTacToeTheme
+import kotlin.random.Random
+import kotlin.time.Duration.Companion.milliseconds
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -65,14 +72,14 @@ fun TTTScreen() {
     // true: player move - false: CPU move - NULL: No MOVE
     val moves = remember {
         mutableStateListOf<Boolean?>(
-            true,
-            null,
-            false,
-            false,
-            true,
             null,
             null,
-            true,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
             null
         )
     }
@@ -103,13 +110,28 @@ fun TTTScreen() {
 
                 val locationOnMoves = yPointer * 3 + xPointer
 
-                if (moves[locationOnMoves] == null) {
-                    if (isPlayerTurn.value) {
+                if (moves[locationOnMoves] == null && isPlayerTurn.value) {
                         moves[locationOnMoves] = true
                         isPlayerTurn.value = false
-                    } else {
-                        moves[locationOnMoves] = false
-                        isPlayerTurn.value = true
+                }
+            }
+        }
+
+        if (!isPlayerTurn.value) {
+            if (moves.any { it == null }) {
+                CircularProgressIndicator(modifier = Modifier.padding(16.dp), color = Color.Red)
+                val coroutineScope = rememberCoroutineScope()
+                LaunchedEffect(Unit) {
+                    coroutineScope.launch {
+                        delay(1500L.milliseconds)
+                        while (true) {
+                            val i = Random.nextInt(9)
+                            if (moves[i] == null) {
+                                moves[i] = false
+                                isPlayerTurn.value = true
+                                break
+                            }
+                        }
                     }
                 }
             }
