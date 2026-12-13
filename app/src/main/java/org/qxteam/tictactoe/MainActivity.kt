@@ -6,6 +6,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,8 +28,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
@@ -92,7 +95,25 @@ fun TTTScreen() {
             )
         )
         Header(isPlayerTurn.value)
-        Board(moves)
+        Board(moves) { offset ->
+            val stillValidMoves = moves.any { it == null }
+            if (stillValidMoves) {
+                val xPointer = (offset.x / 333).toInt()
+                val yPointer = (offset.y / 333).toInt()
+
+                val locationOnMoves = yPointer * 3 + xPointer
+
+                if (moves[locationOnMoves] == null) {
+                    if (isPlayerTurn.value) {
+                        moves[locationOnMoves] = true
+                        isPlayerTurn.value = false
+                    } else {
+                        moves[locationOnMoves] = false
+                        isPlayerTurn.value = true
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -134,12 +155,15 @@ fun Header(isPlayerTurn: Boolean) {
 }
 
 @Composable
-fun Board(moves: List<Boolean?>) {
+fun Board(moves: List<Boolean?>, onTap: (Offset) -> Unit) {
     Box(
         modifier = Modifier
             .aspectRatio(1f)
             .padding(32.dp)
             .background(Color.LightGray)
+            .pointerInput(Unit) {
+                detectTapGestures(onTap = onTap)
+            }
     ) {
 
         Column(modifier = Modifier.fillMaxSize(1f), verticalArrangement = Arrangement.SpaceEvenly) {
