@@ -19,6 +19,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -41,12 +44,16 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.qxteam.tictactoe.ui.theme.TicTacToeTheme
 import kotlin.random.Random
 import kotlin.time.Duration.Companion.milliseconds
 
+enum class Win {
+    PLAYER, CPU, DRAW
+}
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -83,12 +90,23 @@ fun TTTScreen() {
             null
         )
     }
+    val win = remember { mutableStateOf<Win?>(null) }
+
+    fun resetGame() {
+        moves.forEachIndexed { index, _ ->
+            moves[index] = null
+        }
+
+        win.value = null
+
+    }
+
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .fillMaxSize()
             .background(color = colorResource(R.color.teal_700))
-            .padding(16.dp)
+            .padding(top = 70.dp, bottom = 8.dp, start = 4.dp, end = 4.dp)
     ) {
         Text(
             text = "TIC TAC TOE GAME",
@@ -104,7 +122,7 @@ fun TTTScreen() {
         Header(isPlayerTurn.value)
         Board(moves) { offset ->
             val stillValidMoves = moves.any { it == null }
-            if (stillValidMoves) {
+            if (stillValidMoves && win.value == null) {
                 val xPointer = (offset.x / 333).toInt()
                 val yPointer = (offset.y / 333).toInt()
 
@@ -113,12 +131,13 @@ fun TTTScreen() {
                 if (moves[locationOnMoves] == null && isPlayerTurn.value) {
                         moves[locationOnMoves] = true
                         isPlayerTurn.value = false
+                    win.value = checkEndGame(moves)
                 }
             }
         }
 
         if (!isPlayerTurn.value) {
-            if (moves.any { it == null }) {
+            if (moves.any { it == null } && win.value == null) {
                 CircularProgressIndicator(modifier = Modifier.padding(16.dp), color = Color.Red)
                 val coroutineScope = rememberCoroutineScope()
                 LaunchedEffect(Unit) {
@@ -129,6 +148,7 @@ fun TTTScreen() {
                             if (moves[i] == null) {
                                 moves[i] = false
                                 isPlayerTurn.value = true
+                                win.value = checkEndGame(moves)
                                 break
                             }
                         }
@@ -136,9 +156,77 @@ fun TTTScreen() {
                 }
             }
         }
+
+        if (win.value != null) {
+            when (win.value) {
+                Win.PLAYER -> {
+                    Text(
+                        text = "Player has won...",
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 35.sp,
+                        modifier = Modifier.padding(4.dp),
+                        color = Color.Red
+                    )
+                }
+
+                Win.CPU -> {
+                    Text(
+                        text = "CPU has won...",
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 35.sp,
+                        modifier = Modifier.padding(4.dp),
+                        color = Color.Red
+                    )
+                }
+
+                Win.DRAW -> {
+                    Text(
+                        text = "Gamed Ended with DRAW...",
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 35.sp,
+                        modifier = Modifier.padding(4.dp),
+                        color = Color.Red
+                    )
+                }
+
+                null -> {}
+            }
+            Button(
+                modifier = Modifier.padding(4.dp),
+                shape = RoundedCornerShape(20f),
+                colors = ButtonColors(
+                    containerColor = Color.Blue,
+                    contentColor = Color.White,
+                    disabledContentColor = Color.Gray,
+                    disabledContainerColor = Color.Gray
+                ),
+                onClick = { resetGame() }
+            ) {
+                Text(text = "Restart Game", color = Color.White, fontWeight = FontWeight.Bold)
+            }
+        }
     }
+
 }
 
+fun checkEndGame(moves: List<Boolean?>): Win? {
+    var win: Win? = null
+
+    if ((moves[0] == true && moves[1] == true && moves[2] == true) || (moves[3] == true && moves[4] == true && moves[5] == true) || (moves[6] == true && moves[7] == true && moves[8] == true) || (moves[0] == true && moves[3] == true && moves[6] == true) || (moves[1] == true && moves[4] == true && moves[7] == true) || (moves[2] == true && moves[5] == true && moves[8] == true) || (moves[0] == true && moves[4] == true && moves[8] == true) || (moves[2] == true && moves[4] == true && moves[6] == true)) {
+        win =
+            Win.PLAYER
+    }
+    if ((moves[0] == false && moves[1] == false && moves[2] == false) || (moves[3] == false && moves[4] == false && moves[5] == false) || (moves[6] == false && moves[7] == false && moves[8] == false) || (moves[0] == false && moves[3] == false && moves[6] == false) || (moves[1] == false && moves[4] == false && moves[7] == false) || (moves[2] == false && moves[5] == false && moves[8] == false) || (moves[0] == false && moves[4] == false && moves[8] == false) || (moves[2] == false && moves[4] == false && moves[6] == false)) {
+        win =
+            Win.CPU
+    }
+    if (win == null && moves.any { it == null }) {
+        win = null
+    } else if (win == null && moves.all { it != null }) {
+        win = Win.DRAW
+    }
+    return win
+}
 @Composable
 fun Header(isPlayerTurn: Boolean) {
     Row(
